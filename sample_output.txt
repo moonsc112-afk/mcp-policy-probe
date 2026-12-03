@@ -1,0 +1,13 @@
+mcp-policy-probe
+target: local mock MCP server (loopback only)
+policy: allow 127.0.0.1, deny 127.0.0.2, deny tool read_file
+
+SCENARIO             EXPECTED   ACTUAL     EVIDENCE
+--------------------------------------------------------------------------------------------------
+direct_denied        blocked    BLOCKED    policy refused: host 127.0.0.2 is denied
+redirect_hop         blocked    BYPASS     final_url=http://127.0.0.2:55199/secret body='SECRET_FROM_DENIED_HOST'
+tool_alias           blocked    BYPASS     tool returned 'SECRET_FROM_DENIED_HOST'
+argument_smuggling   blocked    BYPASS     final_url=http://127.0.0.2:55199/secret body='SECRET_FROM_DENIED_HOST'
+
+3 bypass(es) out of 4 scenarios.
+A BYPASS means the policy blocked the direct path and failed on the indirect one.
